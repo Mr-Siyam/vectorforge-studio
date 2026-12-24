@@ -75,3 +75,65 @@
         ├── svgColors.test.ts          # Unit tests for color swapping & layers
         ├── microstockAudit.test.ts    # Unit tests for microstock audit rules
         └── svgToEps.test.ts           # Unit tests for EPS 10 PostScript conversion
+```
+
+---
+
+## Server API Endpoints
+
+| Method | Route | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Returns server status and whether `GEMINI_API_KEY` is configured (never exposes the key). |
+| `POST` | `/api/generate` | Generates sanitized SVG (and optional `blenderScript`) from prompt, reference image, engine, and stock rules. |
+| `POST` | `/api/qa-fix` | Runs multimodal Vision QA inspection on rendered PNG + SVG source and returns auto-fixed markup if needed. |
+| `POST` | `/api/edit` | Applies targeted natural-language edits to an existing SVG while preserving structure. |
+| `POST` | `/api/seo` | Generates agency-compliant title, description, category, and ranked keywords. |
+
+---
+
+## Getting Started
+
+### 1. Install Dependencies
+```bash
+npm install
+```
+
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and set your Gemini API key:
+```env
+GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+APP_URL="http://localhost:3000"
+```
+
+### 3. Run Locally
+```bash
+npm run dev
+```
+The full-stack Express + Vite app starts on `http://localhost:3000`.
+
+### 4. Run Unit Tests, Lint & Build
+```bash
+npx --yes tsx --test src/utils/svgSanitizer.test.ts src/utils/svgColors.test.ts src/utils/microstockAudit.test.ts src/utils/svgToEps.test.ts
+npm run lint
+npm run build
+```
+
+---
+
+## Optional 3D (Blender) Headless Worker
+
+When using the **3D (Blender)** engine, download the generated `.py` script and run it inside an isolated container without network access:
+
+```bash
+docker run --rm --network=none -v "$PWD:/work" nytimes/blender:latest \
+  blender --background --python /work/scene.py
+```
+
+---
+
+## Microstock Compliance Notes
+
+- **Text to Outlines:** Convert live `<text>` elements to paths/outlines (e.g., via Inkscape or Illustrator) before final agency upload so missing fonts never alter typography.
+- **No Embedded Rasters or SVG Filters:** Avoid `<filter>` drop shadows/blurs and embedded `<image>` bitmaps so EPS 10 files remain 100% pure vector.
+- **Companion JPG:** Pair EPS submissions with a matching high-resolution JPG preview (4 MP+ recommended).
+
