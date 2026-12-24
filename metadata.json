@@ -1,0 +1,6 @@
+{
+  "name": "VectorForge Studio",
+  "description": "Interactive microstock vector and 3D asset studio with staged Gemini SVG generation, automated QA checks, zero-credit color swapping, EPS 10, PSD, JPG, PNG export, and SEO metadata.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
